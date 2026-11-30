@@ -16,6 +16,21 @@ let isSending = false;
 const welcomeScreen = chatBox.innerHTML;
 
 
+// Render AI Markdown safely; keep user messages as plain text.
+function renderMessageContent(element, role, content) {
+    if (role === "assistant" && window.marked && window.DOMPurify) {
+        const html = window.marked.parse(content, {
+            gfm: true,
+            breaks: true
+        });
+
+        element.innerHTML = window.DOMPurify.sanitize(html);
+    } else {
+        element.textContent = content;
+    }
+}
+
+
 // Display a message
 function addMessage(role, content) {
 
@@ -31,8 +46,7 @@ function addMessage(role, content) {
     const contentDiv = document.createElement("div");
     contentDiv.className = "message-content";
 
-    // Display text safely without interpreting HTML
-    contentDiv.textContent = content;
+    renderMessageContent(contentDiv, role, content);
 
     messageDiv.appendChild(contentDiv);
     chatBox.appendChild(messageDiv);
@@ -108,7 +122,7 @@ async function sendMessage() {
 
         const reply = data.reply;
 
-        loadingMessage.textContent = reply;
+        renderMessageContent(loadingMessage, "assistant", reply);
 
         messages.push({
             role: "assistant",
