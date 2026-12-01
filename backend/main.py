@@ -1,13 +1,12 @@
-import os
 import json
-from urllib.request import Request, urlopen
+import os
+from typing import Literal
 from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Literal
-
 
 # Ollama configuration
 OLLAMA_URL = os.getenv(

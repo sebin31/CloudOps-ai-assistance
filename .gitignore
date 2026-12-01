@@ -25,3 +25,7 @@ models/
 
 # Windows files
 Thumbs.db
+
+# Testing and linting caches
+.pytest_cache/
+.ruff_cache/
