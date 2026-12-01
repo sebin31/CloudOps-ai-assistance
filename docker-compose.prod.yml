@@ -1,6 +1,6 @@
 services:
   backend:
-    build: ./backend
+    image: ghcr.io/sebin31/cloudops-ai-backend:${IMAGE_TAG:-latest}
     container_name: cloudops-backend
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    build: ./frontend
+    image: ghcr.io/sebin31/cloudops-ai-frontend:${IMAGE_TAG:-latest}
     container_name: cloudops-frontend
     ports:
       - "80:80"
