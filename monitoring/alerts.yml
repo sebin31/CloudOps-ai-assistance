@@ -1,0 +1,9 @@
+groups:
+  - name: cloudops
+    rules:
+      - alert: DiskAlmostFull
+        expr: (node_filesystem_avail_bytes{mountpoint="/rootfs"} / node_filesystem_size_bytes{mountpoint="/rootfs"}) < 0.2
+        for: 5m
+      - alert: BackendDown
+        expr: absent(container_last_seen{name="cloudops-backend"})
+        for: 2m
