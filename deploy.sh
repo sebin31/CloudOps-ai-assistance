@@ -8,7 +8,7 @@ docker compose -f docker-compose.prod.yml pull || exit 1
 docker compose -f docker-compose.prod.yml up -d --remove-orphans
 sleep 15
 
-if curl -fsS http://localhost:9999/ >/dev/null && [ "$(docker inspect -f '{{.State.Running}}' cloudops-backend)" = "true" ]; then
+if curl -fsS http://localhost:8080/ >/dev/null && [ "$(docker inspect -f '{{.State.Running}}' cloudops-backend)" = "true" ]; then
   echo "Deploy OK"
   exit 0
 fi
