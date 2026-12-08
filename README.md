@@ -1,54 +1,74 @@
-
 # CloudOps AI Assistant
 
-A lightweight AI chatbot built using Python, FastAPI, Ollama and Qwen 2.5 1.5B.
+A lightweight AI chatbot built with Python, FastAPI, Ollama and Qwen 2.5 1.5B. It answers questions on cloud computing, Linux, programming and DevOps, and it runs without paid API credits.
 
-CloudOps AI Assistant answers general questions and provides technical assistance related to cloud computing, Linux, programming and DevOps.
+The project also includes the full delivery setup around it: containers, CI/CD, Terraform and monitoring on AWS.
 
 ## Features
 
-- AI-powered conversations
-- General question answering
-- AWS and Azure assistance
-- Linux and DevOps guidance
-- Docker and Kubernetes explanations
-- Conversation context
+- AI-powered conversations with context
+- AWS, Azure, Linux, Docker and DevOps guidance
 - Responsive web interface
-- Local AI inference without paid API credits
+- Local AI inference, no paid API
+- Automated CI/CD with health check and rollback
+- Prometheus and Grafana monitoring
 
 ## Technology Stack
 
-| Component | Technology |
+| Area | Technology |
 |---|---|
-| Frontend | HTML, CSS, JavaScript |
+| Frontend | HTML, CSS, JavaScript, Nginx |
 | Backend | Python, FastAPI |
-| AI Runtime | Ollama |
-| AI Model | Qwen 2.5 1.5B |
+| AI | Ollama, Qwen 2.5 1.5B |
+| Containers | Docker, Docker Compose |
+| CI/CD | GitHub Actions, GHCR, Trivy, Ruff, Pytest |
+| Cloud | AWS EC2, IAM, SSM, GitHub OIDC |
+| Infrastructure as code | Terraform |
+| Monitoring | Prometheus, Grafana, node-exporter, cAdvisor |
 
 ## Architecture
 
-Browser → FastAPI → Ollama → Qwen 2.5 1.5B
+Browser → Nginx frontend (Docker) → FastAPI backend (Docker) → Ollama → Qwen 2.5 1.5B
+
+Everything runs on a single EC2 instance (t3.large, Ubuntu 24.04, ap-south-1).
 
 ## Project Structure
 
 ```text
-CloudOps-ai/
+CloudOps-ai-assistance/
 ├── backend/
-│   ├── main.py
-│   └── requirements.txt
 ├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── .gitignore
+├── monitoring/
+├── terraform/
+├── .github/workflows/        # ci.yml, cd.yml
+├── docker-compose.yml        # local build
+├── docker-compose.prod.yml   # production, GHCR images
+├── docker-compose.monitoring.yml
+├── deploy.sh
 └── README.md
 ```
 
+## CI/CD Pipeline
+
+**CI** runs on every push and pull request: Ruff, Pytest, Docker build, Trivy scan, then publish to GitHub Container Registry.
+
+**CD** runs after CI passes on `main`. GitHub gets temporary AWS credentials through OIDC, so no keys are stored. It then runs `deploy.sh` on the instance through SSM, which pulls the new images, restarts the containers and checks the site. If the check fails, it goes back to the previous images and the run is marked failed.
+
+## Infrastructure
+
+The existing EC2 instance is imported into Terraform (`terraform/`), and `terraform plan` shows no changes. Terraform uses a read-only IAM user, and state files are not committed.
+
+## Monitoring
+
+`docker-compose.monitoring.yml` starts Prometheus, Grafana, node-exporter and cAdvisor. Their ports are bound to localhost and reached through an SSH tunnel.
+
+## Screenshots
+
+(add images here)
+
 ## Prerequisites
 
-- Python 3.10 or newer
-- Git
-- Ollama
+Python 3.10+, Git and Ollama.
 
 ## Installation and Setup
 
@@ -105,12 +125,14 @@ python -m http.server 5500
 
 Frontend: http://127.0.0.1:5500
 
+## Cost
+
+One instance, stopped when not in use, to stay near $5 a month.
+
 ## Future Improvements
 
-- Docker containerization
-- AWS EC2 deployment
-- Nginx reverse proxy
-- GitHub Actions CI/CD
+- Read-only agent tools (container status, logs, server health)
+- Jenkinsfile as an alternative pipeline
 
 ## Author
 
