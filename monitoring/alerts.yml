@@ -2,7 +2,7 @@ groups:
   - name: cloudops
     rules:
       - alert: DiskAlmostFull
-        expr: (node_filesystem_avail_bytes{mountpoint="/rootfs"} / node_filesystem_size_bytes{mountpoint="/rootfs"}) < 0.2
+        expr: max(1 - node_filesystem_avail_bytes{fstype=~"ext4|xfs"} / node_filesystem_size_bytes{fstype=~"ext4|xfs"}) > 0.8
         for: 5m
       - alert: BackendDown
         expr: absent(container_last_seen{name="cloudops-backend"})
