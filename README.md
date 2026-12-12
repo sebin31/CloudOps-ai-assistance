@@ -40,6 +40,7 @@ CloudOps-ai-assistance/
 ├── frontend/
 ├── monitoring/
 ├── terraform/
+├── docs/                     # screenshots
 ├── .github/workflows/        # ci.yml, cd.yml
 ├── docker-compose.yml        # local build
 ├── docker-compose.prod.yml   # production, GHCR images
@@ -64,7 +65,24 @@ The existing EC2 instance is imported into Terraform (`terraform/`), and `terraf
 
 ## Screenshots
 
-(add images here)
+### The app
+![App](docs/app.png)
+
+### CI/CD
+![Workflow runs](docs/workflows.png)
+![Successful deploy](docs/cd-success.png)
+
+### Rollback test
+A deliberately failing health check, followed by an automatic rollback.
+
+![Rollback log](docs/rollback-log.png)
+
+### Terraform
+![terraform plan](docs/terraform-plan.png)
+
+### Monitoring
+![Server dashboard](docs/grafana-node.png)
+![Container dashboard](docs/grafana-containers.png)
 
 ## Prerequisites
 
