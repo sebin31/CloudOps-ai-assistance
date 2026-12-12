@@ -8,6 +8,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from ops_tools import pick_checks, run_checks
+
 # Ollama configuration
 OLLAMA_URL = os.getenv(
     "OLLAMA_URL",
@@ -93,6 +95,9 @@ def chat(request: ChatRequest):
 
             Never claim to have executed commands or modified
             infrastructure. You only provide guidance.
+
+            When a message includes live server data, explain it
+            in plain words using only the numbers given.
             """
         }
     ]
@@ -115,6 +120,18 @@ def chat(request: ChatRequest):
             "role": message.role,
             "content": message.content
         })
+
+    # Read-only server checks (rule-based, data comes from Prometheus)
+    live_data = ""
+    checks = pick_checks(request.messages[-1].content)
+
+    if checks:
+        live_data = run_checks(checks)
+        messages[-1]["content"] += (
+            "\n\nLive server data, read-only and fetched just now:\n"
+            f"{live_data}\n"
+            "Answer using only this data. Do not invent numbers."
+        )
 
     # Prepare Ollama API request
     payload = {
@@ -149,6 +166,9 @@ def chat(request: ChatRequest):
                 detail="Ollama returned an empty response."
             )
 
+        if live_data:
+            reply += "\n\nLive data from Prometheus:\n" + live_data
+
         return {
             "reply": reply
         }
@@ -181,4 +201,3 @@ def chat(request: ChatRequest):
             status_code=504,
             detail="Ollama request timed out. Please try again."
         )
-
