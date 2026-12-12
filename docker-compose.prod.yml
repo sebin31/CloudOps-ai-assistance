@@ -3,6 +3,7 @@ services:
     image: ghcr.io/sebin31/cloudops-ai-backend:latest
     container_name: cloudops-backend
     environment:
+      PROMETHUEUS_URL: "http://host.docker.internal:9090"
       OLLAMA_URL: "http://host.docker.internal:11434/api/chat"
       OLLAMA_MODEL: "qwen2.5:1.5b"
     extra_hosts:
