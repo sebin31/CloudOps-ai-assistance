@@ -126,6 +126,6 @@ def run_checks(names: list[str]) -> str:
     for name in names:
         try:
             parts.append(RUNNERS[name]())
-        except Exception as error:
+        except (OSError, ValueError, KeyError, IndexError, RuntimeError) as error:
             parts.append(f"{name}: could not be read ({type(error).__name__}).")
     return "\n".join(parts)
