@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
 # Copy backend source code
-COPY main.py .
+COPY main.py ops_tools.py ./
 
 # Backend port
 EXPOSE 8000
