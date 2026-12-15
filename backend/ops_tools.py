@@ -88,8 +88,12 @@ def check_disk() -> str:
         "max((1 - node_filesystem_avail_bytes{fstype=~\"ext4|xfs\"}"
         " / node_filesystem_size_bytes{fstype=~\"ext4|xfs\"}) * 100)"
     )
-    return f"Disk used (root volume): {_percent(disk)}"
-
+    if disk is None:
+        return "Disk used (root volume): unavailable"
+    return (
+        f"Disk used (root volume): {disk:.1f}%\n"
+        f"Disk free (root volume): {100 - disk:.1f}%"
+    )
 
 def check_alerts() -> str:
     firing = [a for a in prom_alerts() if a.get("state") == "firing"]
