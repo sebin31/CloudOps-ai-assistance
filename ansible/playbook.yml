@@ -40,7 +40,7 @@
         update: false
       become_user: ubuntu
 
-    -name: List Ollama models
+    - name: List Ollama models
       ansible.builtin.command: ollama list
       environment:
         OLLAMA_HOST: "172.17.0.1:11434"
