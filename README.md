@@ -57,6 +57,8 @@ CloudOps-ai-assistance/
 
 Both containers have Docker healthchecks, and the frontend only starts once the backend is healthy.
 
+![Container health](docs/healthcheck.png)
+
 ## Infrastructure
 
 The existing EC2 instance is imported into Terraform (`terraform/`), and `terraform plan` shows no changes. Terraform uses a read-only IAM user, and state files are not committed.
