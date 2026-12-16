@@ -63,6 +63,14 @@ The existing EC2 instance is imported into Terraform (`terraform/`), and `terraf
 
 `docker-compose.monitoring.yml` starts Prometheus, Grafana, node-exporter and cAdvisor. Their ports are bound to localhost and reached through an SSH tunnel.
 
+## Server setup (Ansible)
+
+`ansible/playbook.yml` describes the server's setup: Ollama bound to the Docker bridge, the repo, the model, the monitoring stack and image cleanup. It's safe to run more than once. On the server:
+
+    sudo apt install -y ansible-core
+    ansible-playbook -i ansible/inventory.ini ansible/playbook.yml --check --diff
+    ansible-playbook -i ansible/inventory.ini ansible/playbook.yml
+
 ## Live Server Checks
 
 The assistant can answer questions about the server it runs on. For messages like "Is my server healthy?" or "How much disk space is left on my server?", the backend reads four read-only checks from Prometheus (container status, CPU and memory, disk, alerts) and passes the numbers to the model. The real values are also shown below the answer. It never runs commands, and general questions still go straight to the model.
