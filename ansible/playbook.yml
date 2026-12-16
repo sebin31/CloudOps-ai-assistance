@@ -40,14 +40,18 @@
         update: false
       become_user: ubuntu
 
-    - name: List Ollama models
+    -name: List Ollama models
       ansible.builtin.command: ollama list
+      environment:
+        OLLAMA_HOST: "172.17.0.1:11434"
       register: models
       changed_when: false
       check_mode: false
 
     - name: Pull the model if missing
       ansible.builtin.command: ollama pull qwen2.5:1.5b
+      environment:
+        OLLAMA_HOST: "172.17.0.1:11434"
       when: "'qwen2.5:1.5b' not in models.stdout"
 
     - name: Monitoring env file exists
