@@ -6,11 +6,11 @@ OLD_F=$(docker inspect -f '{{.Image}}' cloudops-frontend 2>/dev/null)
 
 healthy() {
   curl -fsS http://localhost:8080/ >/dev/null && \
-  docker exec cloudops-backend python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=5)" >/dev/null 2>&1
+  [ "$(docker inspect -f '{{.State.Health.Status}}' cloudops-backend 2>/dev/null)" = "healthy" ]
 }
 
 wait_healthy() {
-  for i in 1 2 3 4 5 6; do
+  for i in $(seq 1 12); do
     if healthy; then return 0; fi
     sleep 5
   done
