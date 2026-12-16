@@ -63,6 +63,12 @@ The existing EC2 instance is imported into Terraform (`terraform/`), and `terraf
 
 `docker-compose.monitoring.yml` starts Prometheus, Grafana, node-exporter and cAdvisor. Their ports are bound to localhost and reached through an SSH tunnel.
 
+## Live Server Checks
+
+The assistant can answer questions about the server it runs on. For messages like "Is my server healthy?" or "How much disk space is left on my server?", the backend reads four read-only checks from Prometheus (container status, CPU and memory, disk, alerts) and passes the numbers to the model. The real values are also shown below the answer. It never runs commands, and general questions still go straight to the model.
+
+![Live server checks](docs/live-checks.png)
+
 ## Screenshots
 
 ### The app
