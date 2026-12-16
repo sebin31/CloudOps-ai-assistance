@@ -51,9 +51,11 @@ CloudOps-ai-assistance/
 
 ## CI/CD Pipeline
 
-**CI** runs on every push and pull request: Ruff, Pytest, Docker build, Trivy scan, then publish to GitHub Container Registry.
+**CI** runs on every push and pull request: Ruff, Pytest, Docker build, Trivy scan, then publish to GitHub Container Registry. A separate Gitleaks job scans the full git history for leaked secrets.
 
-**CD** runs after CI passes on `main`. GitHub gets temporary AWS credentials through OIDC, so no keys are stored. It then runs `deploy.sh` on the instance through SSM, which pulls the new images, restarts the containers and checks the site. If the check fails, it goes back to the previous images and the run is marked failed.
+**CD** runs after CI passes on `main`. GitHub gets temporary AWS credentials through OIDC, so no keys are stored. It then runs `deploy.sh` on the instance through SSM, which pulls the new images, restarts the containers and checks that the backend reports healthy and the site loads. If the check fails, it goes back to the previous images and the run is marked failed.
+
+Both containers have Docker healthchecks, and the frontend only starts once the backend is healthy.
 
 ## Infrastructure
 
