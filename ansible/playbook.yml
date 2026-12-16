@@ -1,0 +1,79 @@
+- name: Configure CloudOps server
+  hosts: cloudops
+  become: true
+  vars:
+    app_dir: /home/ubuntu/CloudOps-ai-assistance
+    repo_url: https://github.com/sebin31/CloudOps-ai-assistance.git
+  tasks:
+    - name: Base packages
+      ansible.builtin.apt:
+        name: [git, curl, ca-certificates]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Docker is installed
+      ansible.builtin.command: docker --version
+      changed_when: false
+      check_mode: false
+
+    - name: Ollama override directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/ollama.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Ollama listens on the Docker bridge only
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/ollama.service.d/override.conf
+        mode: "0644"
+        content: |
+          [Service]
+          Environment="OLLAMA_HOST=172.17.0.1:11434"
+      notify: Restart ollama
+
+    - name: Application repo is present
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: main
+        update: false
+      become_user: ubuntu
+
+    - name: List Ollama models
+      ansible.builtin.command: ollama list
+      register: models
+      changed_when: false
+      check_mode: false
+
+    - name: Pull the model if missing
+      ansible.builtin.command: ollama pull qwen2.5:1.5b
+      when: "'qwen2.5:1.5b' not in models.stdout"
+
+    - name: Monitoring env file exists
+      ansible.builtin.stat:
+        path: "{{ app_dir }}/.env.monitoring"
+      register: envfile
+
+    - name: Stop if the Grafana password file is missing
+      ansible.builtin.assert:
+        that: envfile.stat.exists
+        fail_msg: "Create .env.monitoring with GRAFANA_PASSWORD first"
+
+    - name: Monitoring stack is up
+      ansible.builtin.command:
+        cmd: docker compose -f docker-compose.monitoring.yml --env-file .env.monitoring up -d
+        chdir: "{{ app_dir }}"
+      changed_when: false
+
+    - name: Remove unused images
+      ansible.builtin.command: docker image prune -f
+      register: prune
+      changed_when: "'Total reclaimed space: 0B' not in prune.stdout"
+
+  handlers:
+    - name: Restart ollama
+      ansible.builtin.systemd:
+        name: ollama
+        state: restarted
+        daemon_reload: true
