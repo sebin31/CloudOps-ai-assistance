@@ -72,14 +72,6 @@
           - envfile.stat.isreg
         fail_msg: "Create .env.monitoring with GRAFANA_PASSWORD first"
 
-    - name: Secure monitoring environment file
-      ansible.builtin.file:
-        path: "{{ app_dir }}/.env.monitoring"
-        owner: ubuntu
-        group: ubuntu
-        mode: "0600"
-        state: file
-
     - name: Ensure monitoring stack is running
       community.docker.docker_compose_v2:
         project_src: "{{ app_dir }}"
