@@ -1,4 +1,4 @@
-cat > ~/ansible-test/playbook-improved.yml <<'EOF'
+
 - name: Configure CloudOps server
   hosts: cloudops
   become: true
@@ -99,4 +99,3 @@ cat > ~/ansible-test/playbook-improved.yml <<'EOF'
         name: ollama
         state: restarted
         daemon_reload: true
-EOF
