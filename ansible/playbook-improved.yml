@@ -1,0 +1,102 @@
+cat > ~/ansible-test/playbook-improved.yml <<'EOF'
+- name: Configure CloudOps server
+  hosts: cloudops
+  become: true
+
+  vars:
+    app_dir: /home/ubuntu/CloudOps-ai-assistance
+    repo_url: https://github.com/sebin31/CloudOps-ai-assistance.git
+
+  tasks:
+    - name: Install base packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - curl
+          - ca-certificates
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Check Docker installation
+      ansible.builtin.command: docker --version
+      changed_when: false
+      check_mode: false
+
+    - name: Create Ollama override directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/ollama.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Configure Ollama Docker bridge access
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/ollama.service.d/override.conf
+        mode: "0644"
+        content: |
+          [Service]
+          Environment="OLLAMA_HOST=172.17.0.1:11434"
+      notify: Restart ollama
+
+    - name: Ensure application repository exists
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: main
+        update: false
+      become_user: ubuntu
+
+    - name: List installed Ollama models
+      ansible.builtin.command: ollama list
+      environment:
+        OLLAMA_HOST: "172.17.0.1:11434"
+      register: models
+      changed_when: false
+      check_mode: false
+
+    - name: Install Qwen model if missing
+      ansible.builtin.command: ollama pull qwen2.5:1.5b
+      environment:
+        OLLAMA_HOST: "172.17.0.1:11434"
+      when: "'qwen2.5:1.5b' not in models.stdout"
+
+    - name: Check monitoring environment file
+      ansible.builtin.stat:
+        path: "{{ app_dir }}/.env.monitoring"
+      register: envfile
+
+    - name: Verify monitoring environment file exists
+      ansible.builtin.assert:
+        that:
+          - envfile.stat.exists
+          - envfile.stat.isreg
+        fail_msg: "Create .env.monitoring with GRAFANA_PASSWORD first"
+
+    - name: Secure monitoring environment file
+      ansible.builtin.file:
+        path: "{{ app_dir }}/.env.monitoring"
+        owner: ubuntu
+        group: ubuntu
+        mode: "0600"
+        state: file
+
+    - name: Ensure monitoring stack is running
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        files:
+          - docker-compose.monitoring.yml
+        env_files:
+          - .env.monitoring
+        state: present
+        pull: never
+        build: never
+        recreate: auto
+        remove_orphans: false
+
+  handlers:
+    - name: Restart ollama
+      ansible.builtin.systemd:
+        name: ollama
+        state: restarted
+        daemon_reload: true
+EOF
